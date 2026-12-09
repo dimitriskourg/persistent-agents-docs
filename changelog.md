@@ -1,0 +1,21 @@
+# Changelog
+
+Newest first. Dates are publish dates.
+
+| Date | What happened | Source |
+|---|---|---|
+| 9 Dec 2026 | Page created. Deep Agents v0.7.47 released. | [deepagents](https://github.com/langchain-ai/deepagents) |
+| 8 Dec 2026 | LangChain publishes Building Persistent Agents (designed / observed / governed; dreaming). | [LangChain blog](https://www.langchain.com/blog/building-persistent-agents) |
+| 8 Dec 2026 | @cloudflare/think 0.25.1 on npm. OpenMausBot memory.md updated (archived facts return in recall). | [OpenMausBot](https://github.com/milind-soni/OpenMausBot) |
+| 4 Dec 2026 | Cloudflare agents 0.35.0 and @cloudflare/think 0.25.0. | [agents releases](https://github.com/cloudflare/agents/releases) |
+| 1 Dec 2026 | New Cloudflare Observability pricing takes effect (Paid: 50 GB ingest, 10 GB-month storage included). | [Observability pricing](https://developers.cloudflare.com/observability/pricing/) |
+| 24 Nov 2026 | LangChain Persistent Agent template repo created. | [persistent-agent](https://github.com/langchain-samples/persistent-agent) |
+| 21 Oct 2026 | Claude Duet research preview. | [Claude changelog](https://claude.com/changelog/claude-duet-research-preview) |
+| 8 Oct 2026 | Hone launches Engines with a $60M seed. | [Hone blog](https://hone.com/blog/introducing-engines/) |
+| 30 Sep 2026 | Cloudflare Sandbox SDK 1.0. | [Cloudflare changelog](https://developers.cloudflare.com/changelog/post/2026-09-30-sandbox-sdk-1-0/) |
+| 29 Sep 2026 | OpenAI Dots at DevDay. | [The New Stack](https://thenewstack.io/openai-dots-gpt6-agents/) |
+| 8 Sep 2026 | Meta Muse launches. | [Meta newsroom](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/) |
+| 11 Aug 2026 | Grok Bot launches. OpenMausBot repo created the same day. | [Grok news](https://grok.com/news/introducing-grok-bot) |
+| 3 Aug 2026 | @cloudflare/computer early preview. | [Cloudflare changelog](https://developers.cloudflare.com/changelog/post/2026-08-03-cloudflare-computer/) |
+| 13 May 2026 | LangSmith Context Hub introduced. | [Context Hub](https://www.langchain.com/blog/introducing-context-hub) |
+| 17 Apr 2026 | Cloudflare Agent Memory private beta. | [Cloudflare blog](https://blog.cloudflare.com/introducing-agent-memory/) |
