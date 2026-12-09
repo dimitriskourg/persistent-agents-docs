@@ -74,6 +74,39 @@ Estimate assumes 30 turns a day at 8k input tokens (70% cached) and 500 output, 
 
 Total: about $0 a month on top of the $5 you already pay (estimate). Sources: [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/), [Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/), [AI Gateway pricing](https://developers.cloudflare.com/ai-gateway/reference/pricing/), [Observability pricing](https://developers.cloudflare.com/observability/pricing/).
 
+## How it reaches the outside world (fetch, Browser Run, MCP, T3 Code)
+
+Researched 9 Dec 2026. T3 Code source read at commit [590b24ce](https://github.com/pingdotgg/t3code/commit/590b24ce4dd309d8a2711f0da2fe1fa88aa3ba50) (9 Dec 2026), [pingdotgg/t3code](https://github.com/pingdotgg/t3code) (MIT).
+
+| Way | What it is | Use for | Cost (docs, 9 Dec 2026) |
+|---|---|---|---|
+| `fetch()` in the Worker | Plain outbound HTTP from the agent's Worker or Durable Object. | APIs, feeds, webhooks | Counted in Workers requests and CPU (10M requests included): [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) |
+| Browser Run | Headless browser the agent drives. | Sites with no API | 10 h/month included on Paid, then $0.09/h: [Browser Run pricing](https://developers.cloudflare.com/browser-run/pricing/) |
+| MCP client | `addMcpServer(name, url, { transport })` connects the agent to a remote MCP server: `streamable-http` or `sse`, custom headers, OAuth supported. Headers are stored as plain text in the DO's SQLite. | Tools that live elsewhere (T3 Code, GitHub, ...) | SDK is free: [MCP client API](https://developers.cloudflare.com/agents/model-context-protocol/apis/client-api/) |
+| T3 Code over MCP | T3 Code's own MCP server, reached through its tunnel. Details below. | Start and follow coding threads on the Mac | See options below |
+
+### How T3 Code does it
+
+- Open source, MIT. The MCP server is plain HTTP at `/mcp` on the T3 server (default port 3773): [config.ts](https://github.com/pingdotgg/t3code/blob/590b24ce/apps/server/src/config.ts) and [docs/user/outside-agents.md](https://github.com/pingdotgg/t3code/blob/590b24ce/docs/user/outside-agents.md). The docs add clients with `--transport http`, so it is Streamable HTTP (guess; the doc does not use that word).
+- It reaches the internet through **T3 Connect**: the host runs a managed `cloudflared` tunnel (outbound only, no open port) to a hostname Cloudflare allocates for it. T3's relay is a Cloudflare Worker that only brokers sign-in and tunnel setup; normal traffic goes straight from client to tunnel. See [06_t3-connect.md](https://github.com/pingdotgg/t3code/blob/590b24ce/docs/internals/06_t3-connect.md), [ManagedEndpointRuntime.ts](https://github.com/pingdotgg/t3code/blob/590b24ce/apps/server/src/cloud/ManagedEndpointRuntime.ts), [alchemy.run.ts](https://github.com/pingdotgg/t3code/blob/590b24ce/infra/relay/alchemy.run.ts).
+- Other routes it supports: LAN, Tailscale HTTPS, your own public URL, SSH ([remote-access.md](https://github.com/pingdotgg/t3code/blob/590b24ce/docs/user/remote-access.md)). OAuth needs https or localhost, so plain-http LAN or Tailscale addresses cannot sign in.
+- Auth: OAuth with PKCE (S256) on `/mcp`, stateless client registration, 60 s authorization codes. A human approves each new client (T3 Connect account, an authorized browser, or a one-time pairing code). The grant is Read only or a mode ceiling (Supervised, Full access); sign-ins last 30 days and can be revoked. An MCP client can reach only `/mcp`. Sources: [outside-agents.md](https://github.com/pingdotgg/t3code/blob/590b24ce/docs/user/outside-agents.md), [McpOAuth.ts](https://github.com/pingdotgg/t3code/blob/590b24ce/apps/server/src/auth/McpOAuth.ts), [SECURITY.md](https://github.com/pingdotgg/t3code/blob/590b24ce/SECURITY.md).
+- Cloud assistants need T3 Connect switched on for that machine. The host must stay awake; the background service (`t3 up`) keeps it running ([background-service.md](https://github.com/pingdotgg/t3code/blob/590b24ce/docs/user/background-service.md)).
+- **Grok Bot side:** the connector `t3code` shows as http transport, 62 tools, connected (connector status, 9 Dec 2026). I could not see its URL or login, and did not open the connector's secret files. Guess: it uses the T3 Connect address with OAuth, since the docs say cloud clients need T3 Connect.
+
+### Options for our agent
+
+| Option | How | Cost | Notes |
+|---|---|---|---|
+| 1. T3 Connect address + OAuth (smallest) | `addMcpServer("t3", "https://<address>/mcp")`; the agent returns an auth URL, you approve once. | Free Connect account links up to 3 hosts ([remote-access.md](https://github.com/pingdotgg/t3code/blob/590b24ce/docs/user/remote-access.md)). Model calls as in the cost table. | Whether the Agents SDK OAuth flow completes against T3's approval page is untested (guess it works). Grant Read only first. |
+| 2. Own tunnel + Access service token | cloudflared on the Mac to a hostname on your Cloudflare domain; Access app with a Service Auth policy; pass `CF-Access-Client-Id` and `-Secret` as `transport.headers`. | Tunnel free; Access free up to 50 users ([plans](https://www.cloudflare.com/plans/zero-trust-services/)). | Needs a domain on your account. T3 still wants its own OAuth on /mcp, so you stack two logins (guess: awkward). You cannot put Access in front of T3 Connect's hostname because T3 manages it (guess). |
+| 3. Tailscale | Tailnet between Mac, Pi and other devices. | Personal plan free, up to 6 users ([pricing](https://tailscale.com/pricing)). | A Cloudflare Worker cannot join a tailnet (guess; not checked). Useful only if the agent itself runs on the Pi. |
+| 4. T3 server on the Pi | Run `t3 up` headless on kourgiaPI so it is always on. | Free software; the Pi is already yours. | Guess: provider CLIs (Claude, Codex) must be installed and signed in on the Pi. Not tested. |
+
+**Careful:** a T3 grant at Full access can run commands on the host without asking. Give our agent Read only or Supervised, and keep it out of v0 until the study-coach loop works.
+
+Unverified: the Grok Bot connector's URL and login; that the Mac runs T3 Code; that an Agents SDK client can finish T3's OAuth approval; Tailscale from a Worker; the Pi option.
+
 ## First milestone
 
 1. New repo of yours (not agileactors) from the session 7 coach; Workers AI instead of the DeepSeek API.
