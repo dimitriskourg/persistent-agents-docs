@@ -5,6 +5,7 @@ Newest first. Dates are publish dates.
 | Date | What happened | Source |
 |---|---|---|
 | 9 Dec 2026 | Page created. Deep Agents v0.7.47 released. | [deepagents](https://github.com/langchain-ai/deepagents) |
+| 9 Dec 2026 | Design: milestone 2 added, background tasks while you chat (research Workflow started by the chat DO, built-in Agent↔Workflow callbacks). | [Agents: Run Workflows](https://developers.cloudflare.com/agents/agent-class/run-workflows/) |
 | 9 Dec 2026 | Research added: how T3 Code reaches the outside world (MCP at /mcp over a T3 Connect cloudflared tunnel, OAuth with PKCE) and what we can reuse. | [outside-agents.md](https://github.com/pingdotgg/t3code/blob/590b24ce/docs/user/outside-agents.md) |
 | 8 Dec 2026 | LangChain publishes Building Persistent Agents (designed / observed / governed; dreaming). | [LangChain blog](https://www.langchain.com/blog/building-persistent-agents) |
 | 8 Dec 2026 | @cloudflare/think 0.25.1 on npm. OpenMausBot memory.md updated (archived facts return in recall). | [OpenMausBot](https://github.com/milind-soni/OpenMausBot) |

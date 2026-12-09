@@ -107,7 +107,7 @@ Researched 9 Dec 2026. T3 Code source read at commit [590b24ce](https://github.c
 
 Unverified: the Grok Bot connector's URL and login; that the Mac runs T3 Code; that an Agents SDK client can finish T3's OAuth approval; Tailscale from a Worker; the Pi option.
 
-## First milestone
+## Milestone 1: basic chat + memory
 
 1. New repo of yours (not agileactors) from the session 7 coach; Workers AI instead of the DeepSeek API.
 2. Add the five tables: core, topics, events, traces, journal.
@@ -116,6 +116,28 @@ Unverified: the Grok Bot connector's URL and login; that the Mac runs T3 Code; t
 5. Use it for one week, then turn dry-run off.
 
 **Done when:** a fresh chat after a week already knows last week's weak topic, and you would accept most of the dream's proposals.
+
+## Milestone 2: background tasks while you chat
+
+Approved by Dimitris, 9 Dec 2026. Docs checked 9 Dec 2026.
+
+1. **Chat DO replies at once.** The chat agent uses `AIChatAgent`, which persists messages in SQLite and broadcasts them over the WebSocket. A `start_research` tool adds a row to `tasks` and calls `this.runWorkflow("RESEARCH_WORKFLOW", { taskId, question })`, then the chat answers "started".
+2. **Workflow runs the long work.** One research Workflow extending `AgentWorkflow`. Each `step.do` is durable and retries with exponential backoff by default. Steps can pause with `step.waitForEvent` (default 24 h).
+3. **Result goes back to the chat DO.** Finish with `step.reportComplete(result)`: the chat DO's `onWorkflowComplete` runs, saves the result in `tasks`, and adds an assistant message with `persistMessages()` (saved and pushed, no model turn). If you are away, it waits in the chat history.
+4. **Status and redirect.** The SDK already tracks each instance it started in `cf_agents_workflows` (queued, running, waiting, paused, complete, errored, terminated); `tasks` only adds our result. For redirect, send an event with `sendWorkflowEvent` that the Workflow checks between steps; stop it with `terminateWorkflow`.
+
+| Piece | Price (Paid plan) | Our use (estimate) | Extra cost |
+|---|---|---|---|
+| Workflows steps | 500,000 steps/month included, then $0.80 per 100,000 | About 150 tasks/month × 6 steps = 900 | $0 |
+| Workflows storage | 1 GB-month included, then $0.20/GB-month; state kept 7 days by default (up to 30) | Small results | $0 |
+| Workflows requests + CPU | Shared with Workers: 10M requests, 30M CPU ms included | A few hundred | $0 |
+| Chat DO | 1M requests, 400k GB-s, 5 GB-month SQLite included | Same DO as milestone 1 | $0 |
+| Workers AI for research | 10k Neurons/day free, then $0.011 per 1k Neurons | About 5 tasks/day (estimate) | $0, shared daily free allowance (estimate) |
+
+- Copy the finished result into `tasks`: Workflow instance state is deleted after the retention window (7 days on Paid by default).
+- Smaller alternative: `startFiber()` runs background work inside the chat DO itself and survives eviction. The docs point to Workflows for work that should run on its own with per-step retries.
+- **Done when:** you start a research task, keep chatting, and the result shows up in the chat, even if you closed the tab.
+- Sources: [Agents: Run Workflows](https://developers.cloudflare.com/agents/agent-class/run-workflows/) · [Chat agents](https://developers.cloudflare.com/agents/agent-class/communication-channels/chat/chat-agents/) · [Fibers](https://developers.cloudflare.com/agents/agent-class/durable-execution/) · [Workflows pricing](https://developers.cloudflare.com/workflows/reference/pricing/) · [Workflows limits](https://developers.cloudflare.com/workflows/reference/limits/) · [Sleeping and retrying](https://developers.cloudflare.com/workflows/build/sleeping-and-retrying/)
 
 ## Open questions
 
