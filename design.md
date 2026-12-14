@@ -147,4 +147,5 @@ Approved by Dimitris, 9 Dec 2026. Docs checked 9 Dec 2026.
 - Move to Think once it leaves experimental?
 - Ask for Agent Memory beta access? It is free in beta but an access program, so your decision.
 - Pi 5 role: a nightly markdown export of memory as a backup (guess; not needed for v0).
+- Memory history in Cloudflare Artifacts? Guess, not tested: after each nightly dream, save the memory files to an Artifacts repo, so every change has a git diff you can review or roll back. Should cost about $0 within the included tier (Paid includes 10k operations and 1 GB a month). Durable Object memory stays as it is. Not needed for v0. [Artifacts GA](https://developers.cloudflare.com/changelog/post/2026-12-10-artifacts-ga/) · 10 Dec 2026
 - Same Cloudflare account as Gymnasou production, or a separate one?
