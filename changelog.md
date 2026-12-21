@@ -47,3 +47,12 @@ Newest first. Dates are publish dates.
 | 3 Aug 2026 | @cloudflare/computer early preview. | [Cloudflare changelog](https://developers.cloudflare.com/changelog/post/2026-08-03-cloudflare-computer/) |
 | 13 May 2026 | LangSmith Context Hub introduced. | [Context Hub](https://www.langchain.com/blog/introducing-context-hub) |
 | 17 Apr 2026 | Cloudflare Agent Memory private beta. | [Cloudflare blog](https://blog.cloudflare.com/introducing-agent-memory/) |
+
+## 21 Dec 2026 (weekly brief)
+- 19 Dec: LangChain, [Patterns for building persistent agents](https://www.langchain.com/blog/patterns-for-building-persistent-agents): watch mode, goals, skills, heartbeat, dreaming, agent swarms.
+- 17 Dec: [Cloudflare Agent tracing](https://developers.cloudflare.com/changelog/post/2026-12-17-agent-tracing/) via an `otlp` binding; prompts recorded by default, `content: false` opts out. agents 0.37.0 / think 0.26.0 (15 Dec) support it.
+- 16 Dec: [Federated credential bindings beta](https://developers.cloudflare.com/changelog/post/2026-12-16-federated-credential-bindings/): Anthropic/OpenAI/AWS/GCP with no stored key.
+- 18 Dec: [OpenMausBot SDK v0.2.0-rc.3](https://github.com/milind-soni/OpenMausBot/releases/tag/mausbot-sdk-v0.2.0-rc.3) plus self-hosted server (staging only).
+- 19 Dec: [OpenClaw v2026.12.18-beta.2](https://github.com/openclaw/openclaw/releases/tag/v2026.12.18-beta.2): scheduled work survives Gateway restarts.
+- Design: Agent tracing may replace our own traces table (untested).
+
