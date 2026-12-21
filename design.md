@@ -45,6 +45,7 @@ Nightly dream:
 ## Observe
 
 - An /admin page in the same app: last 50 traces, the memory journal, each night's dream diff, an undo button.
+- Cloudflare agent tracing (17 Dec 2026): one trace per session that stays together across restarts, session replay and a trace waterfall in the Agents dashboard, OTel GenAI export. Prompts and tool output are recorded by default (`content: false` for metadata only). Needs an `otlp` binding (see milestone 1). Included on Workers Paid within the 50 GB ingest / 10 GB-month allowance (estimate).
 - Workers Logs and Traces for errors and latency; AI Gateway logs every model call.
 - Monday line: sessions this week and accuracy trend, against the target.
 - LangSmith is optional: Developer plan is $0 for 1 seat and 5k traces a month if you want a trace UI later.
@@ -53,9 +54,10 @@ Nightly dream:
 
 - **Identity:** Cloudflare Access login, already set up for the coach; the DO name must match the signed-in email.
 - **Actions:** v0 tools are read-only plus its own memory. Anything that leaves the app waits for an approve button, like the coach's quiz card.
+- **Proactivity budget:** quiet by default. Any unsolicited message (none in v0) is capped at one per 24 h, written to a `proactivity` note before it is sent, waits 7 days after an unanswered offer, and stays quiet when unsure. Source: [LangChain patterns](https://www.langchain.com/blog/patterns-for-building-persistent-agents) · 19 Dec 2026. A heartbeat that nudges you is not in v0; the nightly Cron only dreams.
 - **Spend:** AI Gateway rate limit as the circuit breaker. Careful with the Workers spending limit: it can stop every Worker on the account, and Gymnasou production runs on Cloudflare too.
 - **Kill switch:** a `PAUSED` variable checked on every turn and every dream, plus removing the Cron Trigger.
-- **Secrets and audit:** secrets live in Worker secrets or AI Gateway keys, never in memory. Traces plus journal are our audit log (LangSmith's audit logs are Enterprise only).
+- **Secrets and audit:** secrets live in Worker secrets or AI Gateway keys, never in memory. Traces plus journal are our audit log (LangSmith's audit logs are Enterprise only). Agent tracing records prompts and tool content by default, so keep secrets out of prompts too (or set `content: false`).
 
 ## Cost
 
@@ -70,9 +72,10 @@ Estimate assumes 30 turns a day at 8k input tokens (70% cached) and 500 output, 
 | Workers AI, DeepSeek V4.1 Flash | 10k Neurons/day free, then $0.011 per 1k Neurons ($0.30/M in, $0.006/M cached, $1.20/M out) | About 4.7k Neurons/day | $0 (estimate; about $1.56/month without the free allowance) |
 | AI Gateway | Core features free (analytics, caching, rate limits) | All model calls | $0 |
 | Workers Logs + Traces | Paid: 50 GB ingest + 10 GB-month storage included | A few MB | $0 |
+| Agent tracing (Agents dashboard) | Included in Workers observability on Paid (50 GB ingest, 10 GB-month); rates beyond not checked | Same volume as logs | $0 (estimate) |
 | Browser Run | 10 h/month included, then $0.09/h | Not in v0 | $0 |
 
-Total: about $0 a month on top of the $5 you already pay (estimate). Sources: [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/), [Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/), [AI Gateway pricing](https://developers.cloudflare.com/ai-gateway/reference/pricing/), [Observability pricing](https://developers.cloudflare.com/observability/pricing/).
+Total: about $0 a month on top of the $5 you already pay (estimate). Sources: [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/), [Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/), [AI Gateway pricing](https://developers.cloudflare.com/ai-gateway/reference/pricing/), [Observability pricing](https://developers.cloudflare.com/observability/pricing/), [Agent tracing](https://developers.cloudflare.com/changelog/post/2026-12-17-agent-tracing/) (17 Dec 2026).
 
 ## How it reaches the outside world (fetch, Browser Run, MCP, T3 Code)
 
@@ -113,9 +116,11 @@ Unverified: the Grok Bot connector's URL and login; that the Mac runs T3 Code; t
 2. Add the five tables: core, topics, events, traces, journal.
 3. Add the Cron Trigger and `dream()` in dry-run mode (proposals only).
 4. Add /admin with traces, journal and undo.
-5. Use it for one week, then turn dry-run off.
+5. Turn on agent tracing: enable it in Observability settings, add the `otlp` binding to the Worker and pass it to the framework's `tracing` option (agents 0.37.0, 17 Dec 2026; check that `AIChatAgent` takes it — guess it goes through AI SDK). Keep /admin for the journal and dream diffs.
+6. Quiet by default: if a scheduled nudge is ever added, at most one unsolicited message per 24 h, logged in a `proactivity` note before sending (LangChain patterns, 19 Dec 2026). v0 sends none.
+7. Use it for one week, then turn dry-run off.
 
-**Done when:** a fresh chat after a week already knows last week's weak topic, and you would accept most of the dream's proposals.
+**Done when:** a fresh chat after a week already knows last week's weak topic, you would accept most of the dream's proposals, and one session shows up as a single trace in the Agents dashboard. Sources: [Agent tracing changelog](https://developers.cloudflare.com/changelog/post/2026-12-17-agent-tracing/) · 17 Dec 2026 · [agents 0.37.0](https://github.com/cloudflare/agents/releases/tag/agents%400.37.0) · 15 Dec 2026 · [LangChain patterns](https://www.langchain.com/blog/patterns-for-building-persistent-agents) · 19 Dec 2026.
 
 ## Milestone 2: background tasks while you chat
 
